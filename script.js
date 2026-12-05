@@ -140,12 +140,16 @@
     sections.forEach((section) => observer.observe(section));
   }
 
-  // Quote Modal Dialog
-  const quoteDialog = document.getElementById("quote-dialog");
+  // Inline Inquiry Form & Scroll-to-Quote Triggers
+  const contactSection = document.getElementById("contact");
   const quoteForm = document.getElementById("quote-form");
+  const quoteName = document.getElementById("quote-name");
+  const quoteEmail = document.getElementById("quote-email");
+  const quotePhone = document.getElementById("quote-phone");
   const quoteProduct = document.getElementById("quote-product");
-  const closeQuoteBtn = document.getElementById("close-quote-dialog");
-  const cancelQuoteBtn = document.getElementById("cancel-quote-dialog");
+  const quoteMessage = document.getElementById("quote-message");
+  const quoteError = document.getElementById("quote-form-error");
+  const quoteStatus = document.getElementById("quote-form-status");
   const chatPopover = document.getElementById("chat-popover");
 
   document.querySelectorAll("[data-open-quote]").forEach((trigger) => {
@@ -160,48 +164,96 @@
       if (product && quoteProduct) {
         quoteProduct.value = product;
       }
-      quoteDialog?.showModal();
+      contactSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        quoteName?.focus({ preventScroll: true });
+      }, 300);
     });
   });
 
-  function closeQuoteModal() {
-    quoteDialog?.close();
+  function clearFormFeedback() {
+    if (quoteError) {
+      quoteError.textContent = "";
+      quoteError.hidden = true;
+    }
+    if (quoteStatus) {
+      quoteStatus.textContent = "";
+      quoteStatus.hidden = true;
+    }
+    [quoteName, quoteEmail, quotePhone, quoteMessage].forEach((field) => {
+      field?.classList.remove("is-invalid");
+    });
   }
 
-  closeQuoteBtn?.addEventListener("click", closeQuoteModal);
-  cancelQuoteBtn?.addEventListener("click", closeQuoteModal);
-
-  // Light dismiss on backdrop click
-  quoteDialog?.addEventListener("click", (event) => {
-    if (event.target === quoteDialog) {
-      closeQuoteModal();
-    }
+  [quoteName, quoteEmail, quotePhone, quoteMessage].forEach((field) => {
+    field?.addEventListener("input", () => {
+      field.classList.remove("is-invalid");
+      if (quoteError && !quoteError.hidden) {
+        quoteError.textContent = "";
+        quoteError.hidden = true;
+      }
+    });
   });
 
   quoteForm?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const formData = new FormData(quoteForm);
-    const name = String(formData.get("name") || "").trim();
-    const email = String(formData.get("email") || "").trim();
-    const phone = String(formData.get("phone") || "").trim();
-    const product = String(formData.get("product") || "Cocopeat");
-    const message = String(formData.get("message") || "").trim();
+    clearFormFeedback();
+
+    const name = String(quoteName?.value || "").trim();
+    const email = String(quoteEmail?.value || "").trim();
+    const phone = String(quotePhone?.value || "").trim();
+    const product = String(quoteProduct?.value || "Cocopeat");
+    const message = String(quoteMessage?.value || "").trim();
+
+    const errors = [];
+
+    if (!name) {
+      quoteName?.classList.add("is-invalid");
+      errors.push("Please enter your name.");
+    }
+
+    if (!email && !phone) {
+      quoteEmail?.classList.add("is-invalid");
+      quotePhone?.classList.add("is-invalid");
+      errors.push("Please provide either an Email Address or a Phone / WhatsApp number.");
+    } else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      quoteEmail?.classList.add("is-invalid");
+      errors.push("Please enter a valid email address.");
+    }
+
+    if (!message) {
+      quoteMessage?.classList.add("is-invalid");
+      errors.push("Please enter your inquiry message.");
+    }
+
+    if (errors.length > 0) {
+      if (quoteError) {
+        quoteError.textContent = errors.join(" ");
+        quoteError.hidden = false;
+      }
+      const firstInvalid = quoteForm.querySelector(".is-invalid");
+      firstInvalid?.focus();
+      return;
+    }
 
     const subject = `Quote Inquiry: ${product}${name ? ` - ${name}` : ""}`;
     const body = [
       `Name: ${name}`,
-      `Email: ${email}`,
+      `Email: ${email || "N/A"}`,
       `Phone / WhatsApp: ${phone || "N/A"}`,
       `Product Interest: ${product}`,
       "",
-      "Message / Quantity:",
+      "Message:",
       message,
     ].join("\n");
 
-    const mailtoUrl = `mailto:prabanjglobaltraders@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoUrl = `mailto:prabanjtraders@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoUrl;
 
     quoteForm.reset();
-    closeQuoteModal();
+    if (quoteStatus) {
+      quoteStatus.textContent = "Your inquiry is ready in your email client. Thank you for reaching out!";
+      quoteStatus.hidden = false;
+    }
   });
 })();
