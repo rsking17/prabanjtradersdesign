@@ -1365,8 +1365,8 @@ a.utility-link:hover {
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.how-to-step.is-highlighted .how-to-num,
-.how-to-step:hover .how-to-num {
+.how-to-step:hover .how-to-num,
+.how-to-step:active .how-to-num {
   background-color: #0a1a6b;
   color: var(--color-white);
   border-color: #0a1a6b;
